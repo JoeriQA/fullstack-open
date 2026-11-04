@@ -37,7 +37,7 @@ const App = () => {
       window.localStorage.setItem("user", JSON.stringify(user));
 
       setNotification({
-        message: `logged in succesfully`,
+        message: "logged in succesfully",
         type: "notification",
       });
       setTimeout(() => {
