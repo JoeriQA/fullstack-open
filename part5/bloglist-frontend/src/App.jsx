@@ -15,7 +15,10 @@ const App = () => {
   const blogFormRef = useRef();
 
   useEffect(() => {
-    blogService.getAll().then((blogs) => setBlogs(blogs));
+    blogService.getAll().then((blogs) => {
+      blogs.sort((a, b) => b.likes - a.likes);
+      setBlogs(blogs);
+    });
   }, []);
 
   useEffect(() => {
@@ -63,6 +66,7 @@ const App = () => {
     try {
       blogFormRef.current.toggleVisibility();
       const blog = await blogService.create(blogObject, user.token);
+      blog.user = user;
       setBlogs(blogs.concat(blog));
 
       setNotification({
@@ -83,11 +87,24 @@ const App = () => {
   const updateBlog = async (blogObject) => {
     try {
       const blog = await blogService.update(blogObject, user.token);
-      setBlogs((prevBlogs) =>
-        prevBlogs.map((p) => (p.id !== blog.id ? p : blogObject)),
-      );
+      const newBlogs = blogs.map((p) => (p.id !== blog.id ? p : blogObject));
+
+      setBlogs(newBlogs.sort((a, b) => b.likes - a.likes));
     } catch {
       setNotification({ message: "updating blog failed", type: "error" });
+      setTimeout(() => {
+        setNotification(null);
+      }, 5000);
+    }
+  };
+
+  const deleteBlog = async (blogId) => {
+    try {
+      await blogService.remove(blogId, user.token);
+
+      setBlogs(blogs.filter((b) => b.id !== blogId));
+    } catch {
+      setNotification({ message: "deleting blog failed", type: "error" });
       setTimeout(() => {
         setNotification(null);
       }, 5000);
@@ -144,7 +161,13 @@ const App = () => {
         </Togglable>
         <div>
           {blogs.map((blog) => (
-            <Blog key={blog.id} blog={blog} updateLikes={updateBlog} />
+            <Blog
+              key={blog.id}
+              blog={blog}
+              user={user}
+              updateLikes={updateBlog}
+              deleteBlog={deleteBlog}
+            />
           ))}
         </div>
       </div>

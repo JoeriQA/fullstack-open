@@ -20,4 +20,11 @@ const update = (blog, token) => {
   return request.then((response) => response.data);
 };
 
-export default { getAll, create, update };
+const remove = (blogId, token) => {
+  const request = axios.delete(`${baseUrl}/${blogId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return request.then((response) => response.data);
+};
+
+export default { getAll, create, update, remove };
