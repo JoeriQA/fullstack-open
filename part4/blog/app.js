@@ -6,6 +6,8 @@ import logger from "./utils/logger.js";
 import blogsRouter from "./controllers/blogs.js";
 import usersRouter from "./controllers/users.js";
 import loginRouter from "./controllers/login.js";
+import testRouter from "./controllers/testing.js";
+
 import {
   errorHandler,
   requestLogger,
@@ -36,6 +38,11 @@ app.use(tokenExtractor);
 app.use("/api/login", loginRouter);
 app.use("/api/blogs", blogsRouter);
 app.use("/api/users", usersRouter);
+
+if (process.env.NODE_ENV === "test") {
+  app.use("/api/testing", testRouter);
+}
+
 app.use(unknownEndpoint);
 app.use(errorHandler);
 
