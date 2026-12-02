@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import Notification from "./Notification";
 
-const Blog = ({ blog, user, updateLikes, deleteBlog }) => {
-  const [visible, setVisible] = useState(false);
+const Blog = ({ blogs, user, updateLikes, deleteBlog, notification }) => {
+  const id = useParams().id;
+  const blog = blogs.find((n) => n.id === id);
+  const navigate = useNavigate();
 
   const blogStyle = {
     paddingTop: 10,
@@ -18,13 +21,7 @@ const Blog = ({ blog, user, updateLikes, deleteBlog }) => {
     borderRadius: 5,
     paddingLeft: 10,
     paddingRight: 10,
-    display: blog.user?.name === user.name ? "" : "none",
-  };
-
-  const showWhenVisible = { display: visible ? "" : "none" };
-
-  const toggleVisibility = () => {
-    setVisible(!visible);
+    display: blog.user?.name === user?.name ? "" : "none",
   };
 
   const addLike = async (event) => {
@@ -38,27 +35,32 @@ const Blog = ({ blog, user, updateLikes, deleteBlog }) => {
 
     if (window.confirm(`Remove blog ${blog.title} by ${blog.author}`)) {
       deleteBlog(blog.id);
+      navigate("/");
     }
   };
 
   return (
     <div style={blogStyle} className="blog">
+      <Notification message={notification?.message} type={notification?.type} />
       <div>
         {blog.title} {blog.author}
-        <button onClick={toggleVisibility}>{visible ? "hide" : "view"}</button>
       </div>
-      <div style={showWhenVisible}>
-        <div>{blog.url}</div>
-        <div>
-          likes {blog.likes}
-          <button onClick={addLike}>like</button>
-        </div>
-        <div>{blog.user?.name}</div>
-
-        <button style={buttonStyle} onClick={removeBlog}>
-          remove
+      <div>{blog.url}</div>
+      <div>
+        likes {blog.likes}
+        <button
+          onClick={addLike}
+          style={{
+            display: user ? "" : "none",
+          }}
+        >
+          like
         </button>
       </div>
+      <div>{blog.user?.name}</div>
+      <button style={buttonStyle} onClick={removeBlog}>
+        remove
+      </button>
     </div>
   );
 };
